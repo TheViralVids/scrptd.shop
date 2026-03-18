@@ -11,6 +11,13 @@ const app = express();
 
 app.use(express.json({ limit: "2mb" }));
 
+// Vercel rewrites can change the incoming path that Express sees.
+// Force Express routing to use the original URL so `/api/*` routes still match.
+app.use((req, _res, next) => {
+  if (req.originalUrl) req.url = req.originalUrl;
+  next();
+});
+
 // local dev: Vite origin → API port
 app.use(
   cors({
