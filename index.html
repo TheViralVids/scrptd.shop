@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Affiliate OS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script>
+      // Prevent a blank flash before Clerk initializes
+      window.__cosBoot = { clerkReady: false };
+    </script>
+  </head>
+  <body>
+    <!-- CAMERA RECORD OVERLAY -->
+    <div id="camOverlay" style="display: flex; flex-direction: column">
+      <video id="camFeed" autoplay playsinline muted></video>
+      <div class="cam-no-cam" id="camNoCam" style="display: none">
+        <div class="ei">📷</div>
+        <p>
+          Camera access denied or unavailable.<br />
+          You can still use this as a teleprompter.
+        </p>
+      </div>
+      <div class="cam-timer" id="camTimer">
+        <span class="dot">●</span> <span id="camTimerVal">0:00</span>
+      </div>
+      <div class="cam-overlay-ui">
+        <div class="cam-topbar">
+          <div>
+            <div class="cam-slot-name" id="camSlotName">—</div>
+            <div class="cam-slot-sub" id="camSlotSub">Slot 1</div>
+          </div>
+          <button class="cam-exit" id="camExitBtn" type="button">✕ Exit</button>
+        </div>
+        <div class="cam-pills" id="camPills"></div>
+        <div class="cam-middle">
+          <div class="cam-tx-toggle" id="txToggle" role="button" tabindex="0">
+            <span>INSPO TRANSCRIPT</span><span class="arrow">▲</span>
+          </div>
+          <div class="cam-tx-drawer" id="txDrawer"></div>
+          <div class="cam-script-card" id="camScriptCard"></div>
+        </div>
+        <div class="cam-controls">
+          <button class="cam-nav-btn" id="camPrev" type="button">‹</button>
+          <button class="cam-rec-btn" id="camRecBtn" type="button">
+            <div class="rec-ring"></div>
+          </button>
+          <button class="cam-flip" id="camFlip" type="button">⇄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+      <div class="topbar">
+        <div class="logo">Affiliate<em>OS</em></div>
+        <div class="slot-tabs" id="slotTabs"></div>
+        <div class="topbar-right">
+          <div class="date-ctrl">
+            <button id="dayPrev" type="button">←</button>
+            <span class="date-str" id="dateStr">—</span>
+            <button id="dayNext" type="button">→</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="todayBtn" type="button">Today</button>
+          <button class="btn btn-record btn-sm" id="enterRecBtn" type="button">⬤ Record</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <!-- LEFT -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Inspo &amp; Transcript</span>
+            <button class="btn btn-ghost btn-sm" id="retryTxTop" type="button" style="display: none">
+              ↺ Retry Transcript
+            </button>
+          </div>
+          <div class="panel-scroll">
+            <div class="url-row">
+              <input class="url-inp" id="inspoInp" placeholder="Paste TikTok / YouTube / IG URL…" />
+              <button class="btn btn-ghost btn-sm" id="addInspoBtn" type="button">Add</button>
+            </div>
+            <div class="chips" id="chips"></div>
+            <div class="err" id="leftErr"></div>
+            <!-- side by side: video left, transcript right -->
+            <div class="content-row" id="contentRow">
+              <div class="embed-col">
+                <div class="embed-box empty" id="embedBox">
+                  <div class="embed-empty">
+                    <div class="ei">📱</div>
+                    <p>
+                      Add a video<br />
+                      to watch here
+                    </p>
+                  </div>
+                </div>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  id="retryTxBottom"
+                  type="button"
+                  style="display: none; width: 100%; margin-top: 6px; justify-content: center"
+                >
+                  ↺ Retry
+                </button>
+              </div>
+              <div class="tx-col">
+                <div class="divider" style="margin-top: 0">Transcript</div>
+                <div id="txCards"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Your Script</span>
+            <div style="display: flex; gap: 6px">
+              <button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Clear</button>
+              <button class="btn btn-teal btn-sm" id="aiFeedBtn" type="button">✦ AI Feedback</button>
+            </div>
+          </div>
+          <div class="panel-scroll">
+            <div id="scriptBlocks"></div>
+            <div class="ai-box" id="aiBox">
+              <div class="ai-box-lbl">✦ AI FEEDBACK</div>
+              <div class="ai-box-txt" id="aiTxt"></div>
+            </div>
+          </div>
+          <div class="script-footer">
+            <input class="slot-name" id="slotName" placeholder="Video title…" />
+            <div class="status-btns">
+              <button class="stat-btn" id="btnIP" type="button">In Progress</button>
+              <button class="stat-btn" id="btnDn" type="button">✓ Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTH GATE -->
+    <div id="authGate" class="auth-gate" style="display: none">
+      <div class="auth-card">
+        <div class="auth-logo">Affiliate<em>OS</em></div>
+        <div class="auth-sub">Sign in to save your daily workspace.</div>
+        <div id="clerkMount"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
