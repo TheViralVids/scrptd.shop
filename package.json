@@ -13,7 +13,6 @@
     "@anthropic-ai/sdk": "^0.40.1",
     "@clerk/backend": "^3.2.1",
     "@clerk/clerk-js": "^6.3.1",
-    "@clerk/clerk-sdk-node": "^5.1.6",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2"

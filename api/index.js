@@ -11,17 +11,14 @@ const app = express();
 
 app.use(express.json({ limit: "2mb" }));
 
-// Vercel rewrites can change the incoming path that Express sees.
-// Force Express routing to use the original URL so `/api/*` routes still match.
-app.use((req, _res, next) => {
-  if (req.originalUrl) req.url = req.originalUrl;
-  next();
-});
-
-// local dev: Vite origin → API port
 app.use(
   cors({
-    origin: [/^http:\/\/localhost:\d+$/],
+    origin: [
+      /^http:\/\/localhost:\d+$/,
+      "https://scrptd.shop",
+      "https://www.scrptd.shop",
+      /\.vercel\.app$/,
+    ],
     allowedHeaders: ["Content-Type", "Authorization"],
     methods: ["GET", "POST", "PUT", "OPTIONS"],
   })
@@ -40,7 +37,7 @@ async function requireAuth(req, res, next) {
     const { sub } = await verifyToken(token, { secretKey: clerkSecretKey });
     req.userId = sub;
     next();
-  } catch (e) {
+  } catch {
     return res.status(401).json({ error: "invalid_token" });
   }
 }
@@ -58,7 +55,7 @@ app.get("/api/state", requireAuth, async (req, res) => {
     const u = await clerk.users.getUser(req.userId);
     const state = safeState(u.privateMetadata?.affiliateOsState);
     res.json({ state });
-  } catch (e) {
+  } catch {
     res.status(500).json({ error: "load_failed" });
   }
 });
@@ -71,7 +68,7 @@ app.put("/api/state", requireAuth, async (req, res) => {
       privateMetadata: { affiliateOsState: incoming },
     });
     res.json({ ok: true });
-  } catch (e) {
+  } catch {
     res.status(500).json({ error: "save_failed" });
   }
 });
@@ -104,13 +101,11 @@ app.post("/api/anthropic/messages", requireAuth, async (req, res) => {
       .join("");
 
     res.json({ text });
-  } catch (e) {
+  } catch {
     res.status(500).json({ error: "anthropic_failed" });
   }
 });
 
-// Vercel will import this file as a function.
-// For local dev, start an HTTP server.
 if (!isVercel) {
   app.listen(PORT, () => {
     console.log(`API listening on http://localhost:${PORT}`);
@@ -118,4 +113,3 @@ if (!isVercel) {
 }
 
 export default app;
-
